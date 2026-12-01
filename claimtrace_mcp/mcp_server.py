@@ -100,7 +100,8 @@ def build_server():
         """Check every number in an AI-written document against its sources. Each source is a URL
         (http:// or https://) or pasted source text; at most 3. Returns a one-line summary and the
         claim ledger: each numeric claim labelled SUPPORTED, MISMATCH or UNSUPPORTED with the
-        source span. Set share=true for a public report link (kept 30 days)."""
+        source span. Set share=true for a public report link (kept 30 days). A check takes 20-60 s:
+        set a client timeout of at least 90 s. Identical retries on the same UTC day are free."""
         return check_numbers(document, sources, share)
 
     return server

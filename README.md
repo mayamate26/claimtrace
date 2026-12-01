@@ -22,8 +22,12 @@ Action. The checking runs on the hosted API at `https://claimtrace-api.fly.dev`.
 
 Any agent or script that can make one POST can use it. Free tier: 10 claims a day per caller.
 
+A check takes 20-60 seconds, so set a client timeout of at least 90 seconds. If your client gives up
+anyway, send the same request again: an identical retry on the same UTC day returns the saved result
+and costs nothing.
+
 ```sh
-curl -s https://check.mayamate.com/api/check -H 'Content-Type: application/json' -d '{
+curl -s --max-time 120 https://check.mayamate.com/api/check -H 'Content-Type: application/json' -d '{
   "document": "Revenue rose 12% to $5.6M in Q3.",
   "sources": [{"kind": "text", "value": "Q3 revenue was $5.6 million, up 9% from a year earlier."}]
 }'
@@ -32,6 +36,11 @@ curl -s https://check.mayamate.com/api/check -H 'Content-Type: application/json'
 Each source is `{"kind": "text" | "url", "value": "..."}` (up to three). Add `"share": true` to get
 a public report link. The response has `claims` (number, label, quoted source span) and a `summary`
 of counts. For the example above: `$5.6M` SUPPORTED, `12%` MISMATCH (the source says 9%).
+
+To see how many claims you have left today before you send, call
+`GET https://check.mayamate.com/api/limits` (it uses nothing up). The count resets at 00:00 UTC.
+The free tier is counted per hashed IP address, so agents behind the same shared egress IP share
+one allowance. An API key (`Authorization: Bearer <key>`) has its own counter.
 
 ## Install
 
