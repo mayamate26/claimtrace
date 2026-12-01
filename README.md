@@ -18,6 +18,21 @@ numeric claim and labels each one:
 This repository is the open-source client: a Python library, a CLI, an MCP server and a GitHub
 Action. The checking runs on the hosted API at `https://claimtrace-api.fly.dev`.
 
+## Plain HTTP (no install, no key)
+
+Any agent or script that can make one POST can use it. Free tier: 10 claims a day per caller.
+
+```sh
+curl -s https://check.mayamate.com/api/check -H 'Content-Type: application/json' -d '{
+  "document": "Revenue rose 12% to $5.6M in Q3.",
+  "sources": [{"kind": "text", "value": "Q3 revenue was $5.6 million, up 9% from a year earlier."}]
+}'
+```
+
+Each source is `{"kind": "text" | "url", "value": "..."}` (up to three). Add `"share": true` to get
+a public report link. The response has `claims` (number, label, quoted source span) and a `summary`
+of counts. For the example above: `$5.6M` SUPPORTED, `12%` MISMATCH (the source says 9%).
+
 ## Install
 
 Install straight from GitHub (no PyPI needed):
